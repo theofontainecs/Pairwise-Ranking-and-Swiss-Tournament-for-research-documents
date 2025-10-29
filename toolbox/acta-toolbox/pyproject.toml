@@ -1,0 +1,16 @@
+[project]
+name = "rd-agri-exporter"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.15.2",
+    "dotenv>=0.9.9",
+    "elasticsearch>=9.0.1",
+    "mistralai>=1.7.0",
+    "openai>=1.79.0",
+    "psycopg2-binary>=2.9.10",
+    "requests>=2.32.3",
+    "sqlalchemy>=2.0.41",
+]

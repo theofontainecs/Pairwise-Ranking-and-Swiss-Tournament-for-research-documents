@@ -1,0 +1,838 @@
+openapi: 3.1.0
+info:
+  title: Acta LLM
+  description: A tool to sort document according to their innovation potential
+  version: 1.0.0
+servers:
+  - url: 'http://localhost:8000'
+paths:
+  /documents:
+    get:
+      tags:
+        - documents
+      summary: Get all documents
+      description: Retrieve a list of all documents.
+      parameters:
+        - name: query
+          in: query
+          description: Search among title and content of documents
+          required: false
+          schema:
+            type: string
+            example: innovation
+        - name: limit
+          in: query
+          description: Limit the number of documents returned
+          required: false
+          schema:
+            type: integer
+            example: 10
+        - name: offset
+          in: query
+          description: Offset the number of documents returned
+          required: false
+          schema:
+            type: integer
+            example: 0
+        - name: weighting_id
+          in: query
+          description: Sort document using a specific weighting
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: start_year
+          in: query
+          description: Filter documents by start year
+          required: false
+          schema:
+            type: integer
+            example: 2020
+        - name: end_year
+          in: query
+          description: Filter documents by end year
+          required: false
+          schema:
+            type: integer
+            example: 2023
+      responses:
+        '200':
+          description: A list of documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    metadata:
+                      $ref: "#/components/schemas/Document"
+                    scores:
+                      type: array
+                      items:
+                        $ref: "#/components/schemas/Score"
+  /document/{document_id}:
+    get:
+      tags:
+        - documents
+      summary: Get a specific document
+      description: Retrieve a specific document by its ID.
+      parameters:
+        - name: document_id
+          in: path
+          required: true
+          description: The ID of the document to retrieve
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: A single document with its metadata and scores
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  metadata:
+                    $ref: "#/components/schemas/Document"
+                  scores:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Score"
+        '404':
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                example:
+                  detail: Document not found
+  /weightings:
+    get:
+      tags:
+        - weightings
+      summary: Get all ponderations
+      description: Retrieve a list of all ponderations.
+      responses:
+        '200':
+          description: A list of ponderations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Weighting"
+    post:
+      tags:
+        - weightings
+      summary: Create a new ponderation
+      description: Create a new ponderation for document scoring.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WeightingCreate"
+      responses:
+        '201':
+          description: Ponderation created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Weighting"
+        '400':
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /weightings/{weighting_id}:
+    get:
+      tags:
+        - weightings
+      summary: Get a specific weighting
+      description: Retrieve a specific ponderation by its ID.
+      parameters:
+        - name: weighting_id
+          in: path
+          required: true
+          description: The ID of the weighting to retrieve
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: A single weighting
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Weight"
+        '404':
+          description: Ponderation not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                example:
+                  detail: Weighting not found
+    put:
+      tags:
+        - weightings
+      summary: Update a specific weighting
+      description: Update a specific ponderation by its ID.
+      parameters:
+        - name: weighting_id
+          in: path
+          required: true
+          description: The ID of the weighting to update
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WeightingUpdate"
+
+      responses:
+        '200':
+          description: Weighting updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Weighting"
+        '400':
+          description: Weighting not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+        '404':
+          description: Weighting not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                example:
+                  detail: Weighting not found
+    delete:
+      tags:
+        - weightings
+      summary: Delete a specific weighting
+      description: Delete a specific ponderation by its ID.
+      parameters:
+        - name: weighting_id
+          in: path
+          required: true
+          description: The ID of the weighting to delete
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '204':
+          description: Weighting deleted successfully
+        '404':
+          description: Weighting not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                example:
+                  detail: Weighting not found
+  /criteria:
+    get:
+      tags:
+        - criteria
+      summary: Get all criteria
+      description: Retrieve a list of all criteria used for document scoring.
+      responses:
+        '200':
+          description: A list of criteria
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Criterion"
+    post:
+      tags:
+        - criteria
+      summary: Create a new criterion
+      description: Create a new criterion for document scoring.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriterionCreate"
+      responses:
+        '201':
+          description: Criterion created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Criterion"
+        '400':
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /criterion/{criterion_id}:
+    get:
+      tags:
+        - criteria
+      summary: Get a specific criterion
+      description: Retrieve a specific criterion by its alias.
+      parameters:
+        - name: criterion_id
+          in: path
+          required: true
+          description: The alias of the criterion to retrieve
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: A single criterion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Criterion"
+        '404':
+          description: Criterion not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                example:
+                  detail: Criterion not found
+    put:
+      tags:
+        - criteria
+      summary: Update a specific criterion
+      description: Update a specific criterion by its alias.
+      parameters:
+        - name: criterion_id
+          in: path
+          required: true
+          description: The alias of the criterion to update
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriterionUpdate"
+      responses:
+        '200':
+          description: Criterion updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Criterion"
+        '404':
+          description: Criterion not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                example:
+                  detail: Criterion not found
+    delete:
+      tags:
+        - criteria
+      summary: Delete a specific criterion
+      description: Delete a specific criterion by its alias.
+      parameters:
+        - name: criterion_id
+          in: path
+          required: true
+          description: The alias of the criterion to delete
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Criterion deleted successfully
+        '404':
+          description: Criterion not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                example:
+                  detail: Criterion not found
+  /test/criteria:
+    get:
+      tags:
+        - test_criteria
+      summary: Get all test criteria
+      description: Retrieve a list of all test criteria used for document scoring.
+      responses:
+        '200':
+          description: A list of test criteria
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TestCriterion"
+    post:
+      tags:
+        - test_criteria
+      summary: Create a new test criterion
+      description: Create a new test criterion for document scoring.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestCriterionCreate"
+      responses:
+        '201':
+          description: Test criterion created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestCriterion"
+        '400':
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+  /test/criterion/{test_criterion_id}:
+    get:
+      tags:
+        - test_criteria
+      summary: Get a specific test criterion
+      description: Retrieve a specific test criterion by its ID.
+      parameters:
+        - name: test_criterion_id
+          in: path
+          required: true
+          description: The ID of the test criterion to retrieve
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: A single test criterion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestCriterion"
+        '404':
+          description: Test criterion not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                example:
+                  detail: Test criterion not found
+    put:
+      tags:
+        - test_criteria
+      summary: Update a specific test criterion
+      description: Update a specific test criterion by its ID.
+      parameters:
+        - name: test_criterion_id
+          in: path
+          required: true
+          description: The ID of the test criterion to update
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestCriterionUpdate"
+      responses:
+        '200':
+          description: Test criterion updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestCriterion"
+        '404':
+          description: Test criterion not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                example:
+                  detail: Test criterion not found
+    delete:
+      tags:
+        - test_criteria
+      summary: Delete a specific test criterion
+      description: Delete a specific test criterion by its ID.
+      parameters:
+        - name: test_criterion_id
+          in: path
+          required: true
+          description: The ID of the test criterion to delete
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '204':
+          description: Test criterion deleted successfully
+        '404':
+          description: Test criterion not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                example:
+                  detail: Test criterion not found
+  /test/scores/{test_criterion_id}:
+    get:
+      tags:
+        - test_scores
+      summary: Get all test scores for a criterion with the score from the base criterion
+      description: Retrieve a list of all test scores for a specific criterion.
+      parameters:
+        - name: test_criterion_id
+          in: path
+          required: true
+          description: The ID of the test criterion to retrieve scores for
+          schema:
+          type: integer
+          example: 1
+      responses:
+        '200':
+          description: A list of test scores for the specified criterion
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    document:
+                      $ref: "#/components/schemas/Document"
+                    score:
+                      $ref: "#/components/schemas/Score"
+                    base_score:
+                      $ref: "#/components/schemas/Score"
+        '404':
+          description: Test criterion not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                example:
+                  detail: Test criterion not found
+components:
+  schemas:
+    Criterion:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: The ID of the criterion
+        alias:
+          type: string
+          description: The alias of the criterion
+        name:
+          type: string
+          description: The name of the criterion
+        prompt_system:
+          type: string
+          description: The system prompt used for scoring documents
+        prompt_user:
+          type: string
+          description: The user prompt used for scoring documents
+      required:
+        - alias
+        - name
+        - id
+        - prompt_system
+        - prompt_user
+      description: A criterion used for document scoring
+    CriterionCreate:
+      type: object
+      properties:
+        alias:
+          type: string
+          description: The alias of the criterion
+        name:
+          type: string
+          description: The name of the criterion
+        prompt_system:
+          type: string
+          description: The system prompt used for scoring documents
+        prompt_user:
+          type: string
+          description: The user prompt used for scoring documents
+      required:
+        - alias
+        - name
+        - prompt_system
+        - prompt_user
+      description: A criterion used for document scoring
+    CriterionUpdate:
+      type: object
+      properties:
+        alias:
+          type: string
+          description: The alias of the criterion
+        name:
+          type: string
+          description: The name of the criterion
+        prompt_system:
+          type: string
+          description: The system prompt used for scoring documents
+        prompt_user:
+          type: string
+          description: The user prompt used for scoring documents
+      description: A criterion used for document scoring
+    Document:
+      type: object
+      required:
+        - id
+        - title
+        - url
+      properties:
+        id:
+          type: integer
+        url:
+          type: string
+          example: https://example.com/document.pdf
+        title:
+          type: string
+          example: Example Document Title
+        created_at:
+          type: string
+          format: date-time
+          description: The date and time when the document was created
+        file_type:
+          type: string
+          example: pdf
+          description: The type of the file (e.g., pdf, docx)
+      description: Documents metadata as stored in the database
+    HTTPValidationError:
+      type: object
+      title: HTTPValidationError
+      properties:
+        detail:
+          type: array
+          title: Detail
+          items:
+            $ref: "#/components/schemas/ValidationError"
+    Score:
+      type: object
+      properties:
+        score:
+          type: number
+          format: float
+          description: The score of the document
+        criterion:
+          type: object
+          properties:
+            alias:
+              type: string
+              description: The alias of the criterion
+            name:
+              type: string
+              description: The name of the criterion
+      required:
+        - score
+        - criterion
+    TestCriterion:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: The ID of the test criterion
+        criterion_id:
+          type: integer
+          example: 1
+          description: The ID of the base criterion
+        name:
+          type: string
+          example: Impact économique
+          description: The name of the criterion
+        prompt_system:
+          type: string
+          example: "Évaluez l'impact économique du document."
+          description: The system prompt used for scoring documents
+        prompt_user:
+          type: string
+          example: "Quel est l'impact économique de ce document ?"
+          description: The user prompt used for scoring documents
+      required:
+        - id
+        - criterion_id
+        - alias
+        - name
+        - prompt_system
+        - prompt_user
+    TestCriterionCreate:
+      type: object
+      properties:
+        criterion_id:
+          type: integer
+          example: 1
+          description: The ID of the base criterion
+        alias:
+          type: string
+          example: impact_economique
+          description: The alias of the criterion
+        name:
+          type: string
+          example: Impact économique
+          description: The name of the criterion
+        prompt_system:
+          type: string
+          example: "Évaluez l'impact économique du document."
+          description: The system prompt used for scoring documents
+        prompt_user:
+          type: string
+          example: "Quel est l'impact économique de ce document ?"
+          description: The user prompt used for scoring documents
+      required:
+        - criterion_id
+        - alias
+        - name
+        - prompt_system
+        - prompt_user
+    TestCriterionUpdate:
+      type: object
+      properties:
+        criterion_id:
+          type: integer
+          example: 1
+          description: The ID of the base criterion
+        alias:
+          type: string
+          example: impact_economique
+          description: The alias of the criterion
+        name:
+          type: string
+          example: Impact économique
+          description: The name of the criterion
+        prompt_system:
+          type: string
+          example: "Évaluez l'impact économique du document."
+          description: The system prompt used for scoring documents
+        prompt_user:
+          type: string
+          example: "Quel est l'impact économique de ce document ?"
+          description: The user prompt used for scoring documents
+      description: A request to update a criterion
+    ValidationError:
+      type: object
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
+      properties:
+        loc:
+          type: array
+          title: Location
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+    Weight:
+      type: object
+      properties:
+        criterion_id:
+          type: integer
+          description: The ID of the criterion
+        weight:
+          type: integer
+          description: The value of the weight
+      required:
+        - criterion_id
+        - weight
+    Weighting:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: The ID of the weighting
+        name:
+          type: string
+          description: The name of the weightinh
+        weights:
+          type: array
+          items:
+            $ref: "#/components/schemas/Weight"
+      required:
+        - id
+        - name
+        - weights
+      description: A weighting used for document scoring
+    WeightingCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name of the weighting
+        weights:
+          type: array
+          items:
+            $ref: "#/components/schemas/Weight"
+      required:
+        - name
+        - weights
+      description: A request to create a weighting
+    WeightingUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name of the weighting
+        weights:
+          type: array
+          items:
+            $ref: "#/components/schemas/Weight"
+      description: A request to update a weighting

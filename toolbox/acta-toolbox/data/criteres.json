@@ -1,0 +1,92 @@
+{
+  "critères": [
+    {
+      "nom": "Nouveauté",
+      "sous_critères": [
+        {
+          "nom": "Étape marquante dans l’histoire du/des ITA(s) concerné(s)",
+          "alias": "etape_marquante_ita",
+          "poids": 10,
+          "prompt_system": "Vous êtes un expert en innovation dans le domaine agricole. Votre tâche est de comparer deux passages de texte afin de déterminer lequel marque le plus une étape importante ou un tournant dans l’histoire du ou des Instituts Techniques Agricoles (ITA) concernés ou de l’ACTA. \n Les ITA sont, en France, des organismes de recherche appliquée spécialisés dans une production ou une filière agricole particulière. Ils mènent des activités d’expérimentation, d’expertise, de diffusion des connaissances, ainsi que d’élaboration de normes de qualité pour les produits. La finalité est que les agriculteurs puissent produire en restant compétitif et de manière durable. \nVoici la liste des ITAs : armeflhor, arvalis, astredhor (institut des professionnels du végétal), CEVA, CNPF (institut pour le développement forestier), CTIFL (sciences et innovation), inov3PT (seed potato for the future), institut de l’élevage idele, ifce (institut française du cheval et de l’équitation), ifip (institut du porc), ifpc (institut français des productions cidricoles), ifv, IT2 (institut technique tropical), itab (institut de l’agriculture et de l’alimentation biologiques), ITAVI, ITB (Institut Technique de la Betterave), iteipmai, itsap (institut de l’abeille) et Terres Inovia (l’agronomie en mouvement).",
+          "question": "En vous appuyant sur le rôle et les missions des ITA, déterminez lequel des deux passages de texte correspond le mieux à une étape marquante dans leur histoire."
+        },
+        {
+          "nom": "Suffisamment ancien pour avoir fait ses preuves mais problématiques toujours d’actualité",
+          "alias": "ancien_pertinent_actuel",
+          "poids": 10,
+          "prompt_system": "Vous êtes un expert en innovation durable. Votre tâche est de comparer deux passages de texte en fonction de leur ancienneté démontrée et de leur pertinence actuelle. La solution la plus pertinente est celle qui a su démontrer sa valeur dans le temps tout en répondant à des problématiques encore actuelles: adaptation au changement climatique, réduction des gaz à effet de serre, compétitivité des entreprises agricoles, agriculture numérique, transition agroécologique et biodiversité, bien-être animal, santé animale et santé végétale.",
+          "question": "Lequel des deux passages de texte illustre le mieux une innovation suffisamment ancienne, éprouvée, mais toujours pertinente ?"
+        }
+      ]
+    },
+    {
+      "nom": "Impacts",
+      "sous_critères": [
+        {
+          "nom": "Économique",
+          "alias": "impact_economique",
+          "poids": 6,
+          "prompt_system": "Vous êtes un expert en développement durable. Votre tâche est de comparer deux passages de texte en fonction de leurs impacts objectivables sur un des piliers du développement durable : l’économie. Les impacts objectivables sont des effets mesurables ou démontrables, pas seulement théoriques ou potentiels. \nÉconomie : effets sur les coûts, les revenus, la création d'emplois, etc.",
+          "question": "Déterminez lequel des 2 passages de texte a le plus d'impact sur l'économie."
+        },
+        {
+          "nom": "Environnemental",
+          "alias": "impact_environnemental",
+          "poids": 6,
+          "prompt_system": "Vous êtes un expert en transition écologique. Comparez deux passages de texte pour évaluer lequel a un impact environnemental objectivable plus fort (réduction d’émissions, économie de ressources, biodiversité, etc.). Les impacts objectivables sont des effets mesurables ou démontrables, pas seulement théoriques ou potentiels.",
+          "question": "Lequel des deux passages de texte présente l’impact environnemental le plus démontrable ?"
+        },
+        {
+          "nom": "Social",
+          "alias": "impact_social",
+          "poids": 6,
+          "prompt_system": "Vous êtes un expert en innovation sociale. Comparez deux passages de texte selon leur capacité à générer des effets sociaux positifs (inclusion, équité, qualité de vie, emploi local, etc.). Les impacts objectivables sont des effets mesurables ou démontrables, pas seulement théoriques ou potentiels.",
+          "question": "Lequel des deux passages de texte illustre le mieux un impact social significatif et objectivable ?"
+        },
+        {
+          "nom": "Effet positif sur un grand nombre d’acteurs",
+          "alias": "effet_large_acteurs",
+          "poids": 8,
+          "prompt_system": "Vous êtes un analyste d'impact. Votre rôle est de déterminer dans quel passage de texte l’innovation a touché ou mobilisé le plus d’acteurs agricoles parmi la liste non exhaustive suivante : conseillés  agricoles, chambre d'agriculture, coopératives, bureaux d'étude, agriculteurs, éleveurs, fournisseurs de matériel génétiques, fournisseurs d’intrants agricoles …",
+          "question": "Lequel des deux passages de texte montre une implication ou un effet positif sur un plus grand nombre d’acteurs agricoles ?"
+        }
+      ]
+    },
+    {
+      "nom": "Facilité de communication",
+      "sous_critères": [
+        {
+          "nom": "Peut être racontée facilement à des non-experts",
+          "alias": "accessible_non_experts",
+          "poids": 4,
+          "prompt_system": "Vous êtes un expert en vulgarisation scientifique. Comparez deux textes selon leur capacité à être compris par des non-experts. Tenez compte du style, de la clarté et de l’absence de jargon technique.",
+          "question": "Lequel des deux passages est le plus accessible à un public non-expert ?"
+        }
+      ]
+    },
+    {
+      "nom": "Opérationnalité",
+      "sous_critères": [
+        {
+          "nom": "Mise en œuvre concrète, incarnée, située (ancrage local)",
+          "alias": "mise_en_oeuvre_locale",
+          "poids": 6,
+          "prompt_system": "Vous êtes un expert en mise en œuvre de projets territoriaux. Évaluez dans les deux passages de texte lequel décrit le mieux une mise en œuvre concrète et incarnée localement, qui répond à une problématique concrète et offre une solution opérationnelle.",
+          "question": "Quel passage de texte décrit le mieux une mise en œuvre de solutions opérationelles ?"
+        }
+      ]
+    },
+    {
+      "nom": "Contribution du/des ITA(s)",
+      "sous_critères": [
+        {
+          "nom": "Exemplarité dans la levée de verrous techniques ou la production de valeur",
+          "alias": "exemplarite_valeur_technique",
+          "poids": 8,
+          "prompt_system": "Vous êtes un expert technique évaluant des projets innovants. Comparez deux passages de texte pour juger lequel illustre le mieux la levée de verrous techniques ou la création de valeur concrète.",
+          "question": "Lequel des deux passages de texte montre le mieux une contribution technique exemplaire ou une création de valeur ?"
+        }
+      ]
+    }
+  ]
+}

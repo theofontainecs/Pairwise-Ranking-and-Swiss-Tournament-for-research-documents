@@ -1,0 +1,45 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "sqlalchemy[asyncio]>=2.0.41",
+    "pydantic-settings>=2.9.1",
+    "alembic>=1.15.2",
+    "asyncpg>=0.30.0",
+    "sqlalchemy-utils>=0.41.2",
+    "psycopg2-binary>=2.9.10",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.5",
+    "pytest-cov>=6.1.1",
+    "poethepoet>=0.34.0",
+    "ruff>=0.11.10",
+]
+app = [
+    "fastapi>=0.115.12",
+    "uvicorn>=0.34.2",
+    "httpx>=0.24.0",
+]
+cron = [
+    "alembic>=1.15.2",
+    "elasticsearch>=9.0.1",
+    "mistralai>=1.7.0",
+    "openai>=1.79.0",
+    "requests>=2.32.3",
+]
+
+[tool.setuptools]
+py-modules = []
+
+[tool.poe.tasks]
+start = "uvicorn app.main:app"
+dev = "uvicorn app.main:app --reload"
+test = "pytest"
+test-cov = "pytest --cov=app"
+format = "ruff format"
+lint = "ruff check"
